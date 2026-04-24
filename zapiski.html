@@ -1,0 +1,798 @@
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark-dimmed.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <meta charset="UTF-8">
+    <title>Zapiski</title>
+</head>
+
+<h1> Zapiski </h1>
+
+<h2>Rsync</h2>
+rsync -av --info=progress2 source/file destination/<br>
+-a = archive mode (preserve permissions, symlinks)<br>+
+--progress = per file progress<br>
+--info=progress2 = overall progress<br>
+--partial = resume interrupted transfers<br>
+-e ssh = over ssh<br>
+-z = use compression (over ssh)<br>
+
+<h2>Java access modifiers</h2>
+
+For classes: <br>
+<table>
+  <caption style="font-weight: bold">Access Levels</caption>
+  <tbody>
+    <tr>
+      <th>Modifier</th>
+      <th>Class</th>
+      <th>Package</th>
+      <th>Subclass</th>
+      <th>World</th>
+    </tr>
+    <tr><td><code>public</code></td>   <td>Y</td><td>Y</td><td>Y</td><td>Y</td></tr>
+    <tr><td><code>protected</code></td><td>Y</td><td>Y</td><td>Y</td><td>N</td></tr>
+    <tr><td><em>no modifier</em></td>  <td>Y</td><td>Y</td><td>N</td><td>N</td></tr>
+    <tr><td><code>private</code></td>  <td>Y</td><td>N</td><td>N</td><td>N</td></tr>
+  </tbody>
+</table>
+<i>Node: subclasses can be anywhere, not neccessarily inside of the same package</i><br>
+
+For interface fields and methods:<br>
+<ol>
+    <li> Fields are implicitly public static final </li>
+    <li> Methods are implicitly public abstract </li>
+    <li> <code>default</code> methods provide an implementation, which can be overriden </li>
+    <li> <code>static</code> methods are standalone methods and are not inherited </li>
+    <li> <code>private</code> methods are internal helpers and are not visible outside </li>
+</ol>
+
+
+<h2> Java Stream </h2>
+
+
+
+
+<h3>Stream map operations</h3>
+
+<h3>map()</h3>
+<p>1-to-1 transform. Output has same number of elements.</p>
+<pre><code>
+    List.of("alice", "bob").stream()
+        .map(String::toUpperCase)
+        .toList();  // ["ALICE", "BOB"]
+</code></pre>
+
+<h3>flatMap()</h3>
+<p>Each element maps to a stream, all streams are then flattened into one.</p>
+<pre>List.of(List.of(1,2), List.of(3,4)).stream()
+    .flatMap(Collection::stream)
+    .toList();  // [1, 2, 3, 4]</pre>
+
+<h3>mapToInt() / mapToLong() / mapToDouble()</h3>
+<p>Converts to a primitive stream — avoids boxing and unlocks sum(), average(), min(), max().</p>
+<pre>List.of("hello", "world").stream()
+    .mapToInt(String::length)
+    .sum();  // 10</pre>
+
+<h3>mapToObj()</h3>
+<p>Reverse of mapToInt — goes from a primitive stream back to an object stream.</p>
+<pre>IntStream.range(0, 3)
+         .mapToObj(i -> "item" + i)
+         .toList();  // ["item0", "item1", "item2"]</pre>
+
+<h3>flatMapToInt() / flatMapToDouble()</h3>
+<p>flatMap directly into a primitive stream, skipping boxing.</p>
+<pre>List.of(new int[]{1,2}, new int[]{3,4}).stream()
+    .flatMapToInt(Arrays::stream)
+    .sum();  // 10</pre>
+
+<hr>
+
+<h3>Stream reduce operations</h3>
+
+<h3>reduce() with identity</h3>
+<p>Folds all elements into one value starting from the identity.</p>
+<pre>List.of(1, 2, 3, 4).stream()
+    .reduce(0, Integer::sum);  // 10</pre>
+
+<h3>reduce() without identity</h3>
+<p>Returns Optional in case the stream is empty.</p>
+<pre>.reduce((acc, x) -> acc + x)  // Optional&lt;Integer&gt;</pre>
+
+<h3>collect() — practical reduce</h3>
+<p>Use this when folding into a collection or complex structure.</p>
+<pre>.collect(Collectors.toList())
+.collect(Collectors.joining(", "))
+.collect(Collectors.groupingBy(String::length))</pre>
+
+<h3>map + reduce</h3>
+<pre>List.of("hello", "world", "hi").stream()
+    .mapToInt(String::length)  // map
+    .sum();                    // reduce</pre>
+
+<h3>Built-in reducers on primitive streams</h3>
+<p>Shortcuts for common reduce patterns — prefer these over manual reduce().</p>
+<pre>intStream.sum();
+intStream.average();          // OptionalDouble
+intStream.min() / .max();     // OptionalInt
+intStream.count();
+intStream.summaryStatistics(); // all at once</pre>
+
+
+
+<h2> Java pass by value / reference </h2>
+Java je vedno pass-by-value. V primeru primitivnih tipov se vrednost skopira. V primeru objektov<br>
+se skopira naslov do objekta. <br>
+Argument se obnaša kot C-jevski pointer - ko ga bomo dereferencirali in spremenili neko polje <br>
+objekta se bo sprememba poznala tudi na klicoči funkciji. 
+<pre>
+public class Primer1 {
+    public static class A {
+        public int polje = 1;
+        public A() {}
+    }
+    public static void spremeniPolje(A a) {
+        a.polje = 5;
+        System.out.println(a.polje);
+    }
+    public static void main(String[] args) {
+        A a = new A();
+        spremeniPolje(a);
+        System.out.println(a.polje);
+    }
+        
+}
+</pre>
+
+
+Če pa bomo vanj shranili nov objekt, kot npr <br>
+
+<pre>
+public class Primer2 {
+    public static class A {
+        public int polje = 1;
+        public A() {}
+    }
+    public static void spremeniObjekt(A a) {
+        a = new A();
+        System.out.println(a.polje);
+    }
+    public static void main(String[] args) {
+        A a = new A();
+        a.polje = 10;
+        spremeniObjekt(a);
+        System.out.println(a.polje);
+    }
+        
+}
+</pre>
+
+pa se vanj v resnici shrani kazalec na novo ustvarjeni objekt. Spremembe niso več usklajene.
+
+<h2> Java Reactor </h2>
+
+<h4> Hot and cold </h4>
+What happens when you resubscribe? <br>
+Cold flux (Flux.range, Flux.just, Flux.fromIterable) — resubscribing restarts from the beginning<br>
+Hot flux (Sinks, ConnectableFlux, event streams) — resubscribing just starts receiving from that point forward, past items are gone<br>
+
+<h4> Combining fluxes </h4>
+
+<ol>
+    <li>Flux.merge - just combines the input streams into one</li>
+    <li>Flux.mergeSequential - combines inputs, but only publishes from the first until it completes. Then, it publishes buffered input from the second one and continiues to publish from the second one, until that also completes, and so on.</li>
+    <li>Flux.concat - subscribes to first one, when that finishes, subscribe to second and so on. Unlike mergeSequential, items published on a flux before it was subscribed to are lost. Good for ordered sources, where one should finish before the next should start. </li>
+    <li>Flux.zip - waits for all of the sources to publish at least one item. Then publishes the combined version of all publishers' first item. When the slowest flux publishes its second item, it publishes the combined version of all publishers' second item.</li>
+    <li>Flux.combineLatest - waits for all fluxes to publish at least one item. When any of the sources emit, it publishes the combined version with the latest known values of fluxes.</li>
+
+
+</ol>
+<h4> Checked and unchecked casts </h4>
+When we cast generics, the JVM (because of type erasure) cannot check if the cast was allowed or not at cast time. We get an error later, when doing some operations on the object. That is called an unchecked cast. <br>
+
+
+  <h2>Java instanceof Checks</h2>
+
+  <h4>1. Classic instanceof</h4>
+  <p>The original operator — tests if an object is an instance of a type, then you cast manually in a separate step.</p>
+  <pre><code>Object obj = new String("hello");
+
+if (obj instanceof String) {
+    String s = (String) obj; // manual cast
+    System.out.println(s.toUpperCase());
+}</code></pre>
+
+  <hr>
+
+  <h4>2. Pattern Matching (Java 16+)</h4>
+  <p>Java 16 introduced binding variables — the cast happens automatically inside the if-block. No separate cast needed.</p>
+  <pre><code>Object obj = new String("hello");
+
+if (obj instanceof String s) {
+    // s is already a String here
+    System.out.println(s.toUpperCase());
+}</code></pre>
+
+  <hr>
+
+  <h4>3. Negated instanceof (Guard Clause)</h4>
+  <p>Useful for guard clauses — bail out early if the type doesn't match instead of nesting deep if-blocks.</p>
+  <pre><code>Object obj = getSomeValue();
+
+if (!(obj instanceof Number)) {
+    return; // guard clause
+}
+
+Number n = (Number) obj;
+System.out.println(n.doubleValue());</code></pre>
+
+  <hr>
+
+  <h4>4. Switch Expression with Type Patterns (Java 21+)</h4>
+  <p>Java 21 (JEP 441) — match multiple types in one clean switch. Each case gets an auto-bound variable.</p>
+  <pre><code>Object obj = getValue();
+
+String result = switch (obj) {
+    case Integer i -> "int: " + i;
+    case Double  d -> "dbl: " + d;
+    case String  s -> "str: " + s.toUpperCase();
+    default        -> "other";
+};</code></pre>
+
+  <hr>
+
+  <h4>5. Sealed Classes + Exhaustive Switch (Java 17+/21+)</h4>
+  <p>When the hierarchy is sealed, the compiler knows all subtypes — no default needed and you get exhaustiveness checking.</p>
+  <pre><code>sealed interface Shape
+    permits Circle, Rect, Triangle {}
+
+double area(Shape s) {
+    return switch (s) {
+        case Circle   c -> Math.PI * c.r() * c.r();
+        case Rect     r -> r.w() * r.h();
+        case Triangle t -> 0.5 * t.b() * t.h();
+        // no default — compiler verifies exhaustiveness
+    };
+}</code></pre>
+
+  <hr>
+
+  <h4>6. Guarded Patterns (Java 21+)</h4>
+  <p>Add a <code>when</code> guard to a pattern case to refine the match with an extra boolean condition — type check plus predicate in one.</p>
+  <pre><code>Object obj = getValue();
+
+switch (obj) {
+    case Integer i when i > 0 ->
+        System.out.println("positive int");
+    case Integer i ->
+        System.out.println("non-positive int");
+    case String s when s.isEmpty() ->
+        System.out.println("empty string");
+    default ->
+        System.out.println("something else");
+}</code></pre>
+
+</body>
+</html>
+
+
+<h2> ML4W </h2>
+<br> 
+When you want to update dotfiles, do:
+<ol>
+    <li>Clone from <a href="https://github.com/mylinuxforwork/dotfiles.git"></a></li>
+    <li>cd dotfiles</li>
+    <li>ml4w-dotfiles-installer --install hyprland-dotfiles.dotinst</li>
+</ol>
+Backup is stored in ~/.mydotfiles/backups/com.ml4w.dotfiles/&lttimeanddate&gt<br>
+Waybar themes are in ~/.config/waybar/themes<br>
+For editing margins, edit the ~/.config/waybar/themes/ml4w-glass/style.css<br>
+
+
+<h2> Java miscellaneous </h2>
+LinkedHashMap - preserve insertion order <br>
+.values() vrne Collection, ki je urejen. <br><br>
+
+Klici na objektih upoštevajo metode od objekta, ki je njihov resničen tip:
+<pre><code>
+public class Test3 {
+
+
+	public static void main(String[] args) {
+		Object object = new A();
+		A a = new A();
+		System.out.println(a);
+		System.out.println(object);
+	}
+
+	public static class A {
+
+		public A() {
+		}
+
+		@Override
+		public String toString() {
+			return "Using overridden toString()!";
+		}
+	}
+}
+</code></pre>
+Result:
+<code><pre>
+aa
+aa
+</pre></code>
+
+
+<h2> Word count of source directory </h2>
+<pre><code>
+    find -type f -name "*.java" -not -name "*info*" -exec wc -l {} \+
+
+</code></pre>
+Če želimo podati vse argumente skupaj, na koncu -exec uporabimo \+<br>
+Će pa vsakega posebaj, pa uporabimo \;<br>
+(v vsakem primeru \ uporabimo, da bash ne poje + ali ;) <br>
+
+<h4>Pretty terminal app</h4>
+weathr
+
+<h2> Git </h2>
+PSP sranje:
+<pre><code class="language-bash">
+git remote add origin &lt ssh &gt
+#rename branch
+git branch -m main
+git pull --rebase origin main
+git push origin main
+</code></pre>
+
+<h4>restore staged:</h4>
+<code>git restore --staged .</code><br>
+
+<h4> Git files ordered by size </h4>
+<code>git ls-files | xargs du -sh | sort -rh</code>
+<br>
+<div class="s-prose js-post-body" itemprop="text">
+<p><img src="https://i.imgur.com/HV2tVkp.png" alt="Simple Git diffs"></p>
+<p><strong>git diff</strong></p>
+<p>Shows the changes between the working directory and the index. This shows what has been changed, but is not staged for a commit.</p>
+<p><strong>git diff --cached</strong></p>
+<p>Shows the changes between the index and the HEAD (which is the last commit on this branch). This shows what has been added to the index and staged for a commit.</p>
+<p><strong>git diff HEAD</strong></p>
+<p>Shows all the changes between the working directory and HEAD (which includes changes in the index). This shows all the changes since the last commit, whether or not they have been staged for commit or not.</p>
+    </div>
+
+<h2> Java reactor </h2>
+<b>subscribeOn(Scheduler s1)</b>
+Od zacetka fluksa, pa do prvega publishOn() velja s1. Nesmiselno je specificirati večkrat.
+<b>publishOn()</b>
+Zamenjaj execution context samo od te tocke naprej. 
+
+
+<h2> LabSuite project structure </h2>
+<pre>
+
+extension - mali dodatki
+provider - celoten del programa (daq, gui)
+
+<h4>api module</h4>
+"kar extensioni includajo"
+modeli (Block, Transformer, Widgets...)
+exceptioni
+
+<h4>core module</h4>
+bootstrap - inicijalizacija welda, CDI<br>
+common - AbstractLabSuiteException.java, BootstrapableService.java<br>
+provider - implementacije nujnih delov aplikacije<br>
+    config<br>
+    extenions<br>
+    gui<br>
+spi - abstrakcije nujnih delov aplikacije<br>
+    config<br>
+    extenions<br>
+    gui<br>
+
+<h4>provider module</h4>
+Chronos service (bivsi ChronosBackend)
+
+<h4>spi module</h4>
+DaqService (bivsi BackendAbstractionLayer)
+
+
+</pre>
+6
+
+<h3> jpeg shrink file size utility </h3>
+jpegoptim --size=950k 1000008301.jpg
+
+
+<h2> Prev26 </h2>
+Nodes&lt&gt se pojavi v:
+<ul>
+    <li>Nodes&ltFullDefn&gt - AST root, LetExpr</li>
+    <li>Nodes&ltParDefn&gt - FunDefn (DefFunDefn in ExtFunDefn)</li>
+    <li>Nodes&ltType&gt - FunType </li>
+    <li>Nodes&ltCompDefn&gt - RecType (StrType in UniType) </li>
+    <li>Nodes&ltExpr&gt - CallExpr, Exprs </li>
+</ul>
+Note to self:<br>
+Zakaj tip ne sme biti izraz, oziroma zakaj <br>
+<pre>
+    fun main () : int = int, 0
+</pre>
+ni veljaven program?
+
+<h4>Bug testing to do:</h4>
+ce dvakrat isti string definiramo, kaksen je label?<br>
+Ali moj prevajalnik lahko priredi fun f():int primernemu seznamu FunType-ov?
+
+<h3> Peter Ustinov </h3>
+“I am an optimist, unrepentant and militant. After all, in order not to be a fool, an<br>
+optimist must know what a sad place the world can be. It is only the pessimist who finds this out anew every day.” <br>
+
+<h2> Kotlin </h2>
+<h3> Coroutines </h3>
+<table>
+  <caption style="font-weight: bold"> Multithreading table </caption>
+  <tbody>
+    <tr>
+      <th></th>
+      <th>Thread</th>
+      <th>Callback</th>
+      <th>Coroutine</th>
+    </tr>
+    <tr><td>Blocks thread</td>   <td>Y</td><td>N</td><td>N</td></tr>
+    <tr><td>Readable code</td>   <td>Y</td><td>N (callback hell)</td><td>Y</td></tr>
+    <tr><td>Lightweight</td>  <td>N (MB each)</td><td>Y</td><td>Y (KB each)</td></tr>
+  </tbody>
+</table>
+<h4> Scope </h4>
+<ul>
+    <li>lifecycleScope</li>
+    <li>viewModelScope</li>
+    <li>globalScope</li>
+</ul>
+Determines the lifecycle of the coroutine. The coroutine automatically canceled, if the 
+scope is cancelled.
+
+<h4> Suspend </h4>
+Compiler creates a state machine. This allows sequentially written code, which is <br>
+actually non-blocking. Avoids the use of callbacks and the callback hell.
+<h4> Launching </h4>
+<ul>
+    <li>launch - does not await the result</li>
+    <li>async - returns Deffered object, which allows await()</li>
+
+</ul>
+
+<h3> Reified generics </h3>
+Allow the use of generic type as it would be a normal type:
+<pre><code>inline fun <reified T> TreeNode.findParentOfType(): T? {
+    var p = parent
+    while (p != null && p !is T) {
+        p = p.parent
+    }
+    return p as T?
+}</code></pre>
+
+<h3> object keyword </h3>
+<p>class creates a type which we can use to instantiate objects. object creates an object (instance) directly. This is as simple as that. If you use object once, then this is like a singleton, because you created a single object. If you use it multiple times, you get multiple instances.</p>
+<p>Singleton is a design pattern, for me it is a higher level concept. Language is more low-level, it provides basic building blocks like classes, objects, members, etc. and we can use them to construct high-level concepts like a singleton.</p>
+<p>Any object you create inside a class will be accessed thru the class itself and not the instance:</p>
+<pre><code>class Test(val name: String) {
+    object Obj {
+        val jaja = 5
+    }
+}
+fun main() {
+    val test = Test("asd")
+    println(Test.Obj.jaja)
+}</code></pre>
+<h3> Classes </h3>
+<p>We have 2 constructors - primary and secondary, alongside initializer blocks. <b>Primary</b> takes in the parameters and (optionally) stores them as properties:</p>
+<pre><code>class Person(val name: String, var age: Int) { /*...*/ }</code></pre>
+<b>Initializer block</b> is for more complex logic, for example validation of data:
+<pre><code>class Person(val age: Int) {
+    init {
+        require(age > 0) { "age must be positive" }
+    }
+}</code></pre>
+
+<p><b>Secondary</b> constructor provides multiple ways to create an object. It must call the primary constructor, either directly or indirectly. The code in init {}
+is executed before any secondary constructor code.</p>
+<pre><code>class Person(
+    val name: String,
+    var age: Int
+) {
+    init {
+        println("Init $name $age")
+    }
+    // Secondary constructor with direct delegation
+    // to the primary constructor
+    constructor(name: String) : this(name, 0) {
+        println("Constructor 1 - age: $age and name: $name.")
+    }
+
+    // Secondary constructor with indirect delegation:
+    // this("Bob") -> constructor(name: String) -> primary constructor
+    constructor() : this("Bob") {
+        println("Constructor 2 - age: $age and name: $name.")
+    }
+}
+
+val person = Person()</code></pre>
+Output:
+<pre>Init Bob 0
+Constructor 1 - age: 0 and name: Bob.
+Constructor 2 - age: 0 and name: Bob.</pre>
+
+<h3> kotlin scripts - .kts </h3>
+No main function required. Run with <br>
+<code>kotlinc -script main.kts </code>
+
+<h3> Property accessors </h3>
+Every val has the accessor get(), and every var has accessors get() and set().
+You can create custom ones:
+<pre><code>class Point(var x: Int, var y: Int) {
+    var coordinates: String
+        get() = "$x,$y"
+        set(value) {
+            val parts = value.split(",")
+            x = parts[0].toInt()
+            y = parts[1].toInt()
+        }
+}</code></pre>
+You can also change visibility:
+<pre><code>class BankAccount(initialBalance: Int) {
+    var balance: Int = initialBalance
+        // Only the class can modify the balance
+        private set 
+    }</code></pre>
+
+
+<h2>Program za testiranje hitrosti TCP povezave - iperf</h2>
+Server:<br>
+iperf -s <br>
+Client: <br>
+iperf -c &ltserver ip&gt <br>
+
+
+<h2> Sentinel scraper </h2>
+kako do id in secret:
+<ol>
+    <li>pojdi na https://dataspace.copernicus.eu/</li>
+    <li>prijavi se</li>
+    <li>dashboards/Sentinel Hub</li>
+    <li>User settings</li>
+    <li>OAuth clients</li>
+</ol>
+labirint..<br>
+AI echancer 10m -> 1m:<br>
+<a href="https://www.gamma.earth/">Gamma earth</a>
+
+<h2> Python hash of a string </h2>
+<pre>
+    <code>
+import hashlib
+
+hashlib.md5("hello".encode()).hexdigest()
+# or
+hashlib.sha256("hello".encode()).hexdigest()
+    </code>
+</pre>
+
+<h2> Cron </h2>
+systemctl status cronie<br>
+crontab -e (edit for current user)<br>
+crontab -l (list for current user)<br>
+Pomni: ne uporabljaj relativnih naslovov datotek!<br>
+<h4> Struktura: </h4>
+minuta ura dan_v_mesecu mesec dan_v_tednu<br>
+
+
+<table class="wikitable">
+<tbody><tr>
+<th>Symbol</th>
+<th>Description
+</th></tr>
+<tr>
+<td><code>*</code></td>
+<td>Wildcard, specifies every possible time interval
+</td></tr>
+<tr>
+<td><code>,</code></td>
+<td>List multiple values separated by a comma.
+</td></tr>
+<tr>
+<td><code>-</code></td>
+<td>Specify a range between two numbers, separated by a hyphen
+</td></tr>
+<tr>
+<td><code>/</code></td>
+<td>Specify a periodicity/frequency using a slash
+</td></tr>
+</tbody></table>
+
+<table class="wikitable">
+<tbody><tr>
+<th>Keyword</th>
+<th>Description
+</th></tr>
+<tr>
+<td><code>@reboot</code></td>
+<td>at startup
+</td></tr>
+<tr>
+<td><code>@yearly</code></td>
+<td>once a year
+</td></tr>
+<tr>
+<td><code>@annually</code></td>
+<td>identical to <code>@yearly</code>
+</td></tr>
+<tr>
+<td><code>@monthly</code></td>
+<td>once a month
+</td></tr>
+<tr>
+<td><code>@weekly</code></td>
+<td>once a week
+</td></tr>
+<tr>
+<td><code>@daily</code></td>
+<td>once a day
+</td></tr>
+<tr>
+<td><code>@midnight</code></td>
+<td>identical to <code>@daily</code>
+</td></tr>
+<tr>
+<td><code>@hourly</code></td>
+<td>once an hour
+</td></tr>
+</tbody></table>
+
+<h4>Primeri: </h4>
+<pre><code>*/5 9-16 * 1-5,9-12 1-5 ~/bin/i_love_cron.sh # vsakih 5 min, od 9h do 16h, vse dneve, vse mesece razen poleti, vsak delovnik
+@reboot ~/bin/i_love_cron.sh
+</code></pre>
+
+
+<h2> Lombok annotation processing </h2>
+<ol>
+    <li>Enable it in settings: Build, execution, deployment -> Compiler -> Annotation Processors -> Enable annotation processing</li>
+    <li>Add dependency</li>
+    <li>Add plugin</li>
+    <li>Sync Maven</li>
+</ol>
+
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+    &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+    &lt;version&gt;1.18.44&lt;/version&gt;
+    &lt;scope&gt;provided&lt;/scope&gt;
+&lt;/dependency&gt;</code></pre>
+
+<pre><code>&lt;build&gt;
+    &lt;plugins&gt;
+        &lt;plugin&gt;
+            &lt;groupId&gt;org.apache.maven.plugins&lt;/groupId&gt;
+            &lt;artifactId&gt;maven-compiler-plugin&lt;/artifactId&gt;
+            &lt;version&gt;3.11.0&lt;/version&gt;
+            &lt;configuration&gt;
+                &lt;annotationProcessorPaths&gt;
+                    &lt;path&gt;
+                        &lt;groupId&gt;org.projectlombok&lt;/groupId&gt;
+                        &lt;artifactId&gt;lombok&lt;/artifactId&gt;
+                        &lt;version&gt;1.18.44&lt;/version&gt;
+                    &lt;/path&gt;
+                &lt;/annotationProcessorPaths&gt;
+            &lt;/configuration&gt;
+        &lt;/plugin&gt;
+    &lt;/plugins&gt;
+&lt;/build&gt;</code></pre>
+
+
+<h2> Java resources access </h2>
+For a certain module, the files in src/main/resources/ are accessed thru a Resources class:
+
+<pre>
+    <code>import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+
+public class Resources {
+
+    // anchor class inside the module — classpath is relative to this
+    private static final Class<?> ANCHOR = Resources.class;
+
+    public static InputStream getStream(String path) {
+        InputStream is = ANCHOR.getResourceAsStream(path.startsWith("/") ? path : "/" + path);
+        if (is == null) throw new RuntimeException("Resource not found: " + path);
+        return is;
+    }
+
+    public static String getString(String path) {
+        try (InputStream is = getStream(path)) {
+            return new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read resource: " + path, e);
+        }
+    }
+}</code>
+</pre>
+The folder must be marked as "resources root" in intelliJ.<br>
+
+
+
+
+<h2> Android </h2>
+
+<h3> Gradle </h3>
+
+<h4> Libraries </h4>
+<pre><code>dependecies {
+    implementation("androidx.navigation:navigation-compose:2.9.8")
+}</code></pre>
+predelamo v <br>
+libs.versions.toml:<br>
+<pre><code>[versions]
+navigation = "2.9.8"
+
+[libraries]
+navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigation" }
+</code></pre>
+
+build.gradle.kts:<br>
+<pre><code>dependencies {
+    implementation(libs.navigation.compose)
+}
+</code></pre>
+
+<h4> Plugins </h4>
+<pre><code>plugins {
+    id("androidx.navigation.safeargs.kotlin") version "2.9.8" <br>
+}</code></pre>
+predelamo v <br>
+libs.versions.toml:<br>
+<pre><code>[versions]
+navigation = "2.9.8"
+
+[plugins]
+navigation-safeargs = { group = "androidx.navigation.safeargs.kotlin", version.ref = "navigation" }
+</code></pre>
+
+build.gradle.kts:<br>
+<pre><code>plugins {
+    alias(libs.plugins.navigation.safeargs)
+}
+</code></pre>
+
+<h3> Context, Scope, Application</h3>
+
+<b>Application</b> = the application singleton class. <br>
+Extends Context and can be used where Context is required. <br>
+For global services, variables, running code right when the application starts.. <br>
+<br>
+
+<b>Context</b> = the context to resources, files, databases, services... <br>
+Could be either activity context or application context (mentioned above)<br>
+<br>
+<b>Scope</b> = defines where and how long does a coroutine live. <br>
+One of the following:
+<ul>
+    <li>viewModelScope</li>
+    <li>lifecycleScope</li>
+    <li>GlobalScope</li>
+</ul>
+
+<b>Lifecycle</b> = an object that tracks the activity / fragment's state - <br>
+CREATED, STARTED, RESUMED, PAUSED.. <br>
+It is encapsulated in LifecycleOwner. ViewModel uses this object to automatically<br>
+unsubscribe when the activity / fragment is suspended. <br>
+
+<h2> HTML </h2>
+escapehtml $'&lt;your-weird-text&gt;'
+
