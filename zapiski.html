@@ -173,12 +173,12 @@ pa se vanj v resnici shrani kazalec na novo ustvarjeni objekt. Spremembe niso ve
 
 <h2> Java Reactor </h2>
 
-<h4> Hot and cold </h4>
+<h3> Hot and cold </h3>
 What happens when you resubscribe? <br>
 Cold flux (Flux.range, Flux.just, Flux.fromIterable) — resubscribing restarts from the beginning<br>
 Hot flux (Sinks, ConnectableFlux, event streams) — resubscribing just starts receiving from that point forward, past items are gone<br>
 
-<h4> Combining fluxes </h4>
+<h3> Combining fluxes </h3>
 
 <ol>
     <li>Flux.merge - just combines the input streams into one</li>
@@ -186,9 +186,15 @@ Hot flux (Sinks, ConnectableFlux, event streams) — resubscribing just starts r
     <li>Flux.concat - subscribes to first one, when that finishes, subscribe to second and so on. Unlike mergeSequential, items published on a flux before it was subscribed to are lost. Good for ordered sources, where one should finish before the next should start. </li>
     <li>Flux.zip - waits for all of the sources to publish at least one item. Then publishes the combined version of all publishers' first item. When the slowest flux publishes its second item, it publishes the combined version of all publishers' second item.</li>
     <li>Flux.combineLatest - waits for all fluxes to publish at least one item. When any of the sources emit, it publishes the combined version with the latest known values of fluxes.</li>
-
-
 </ol>
+
+<h3> subscribeOn and publishOn </h3>
+<b>subscribeOn(Scheduler s1)</b>
+Od zacetka fluksa, pa do prvega publishOn() velja s1. Nesmiselno je specificirati večkrat.<br>
+<b>publishOn()</b>
+Zamenjaj execution context samo od te tocke naprej. <br>
+
+
 <h4> Checked and unchecked casts </h4>
 When we cast generics, the JVM (because of type erasure) cannot check if the cast was allowed or not at cast time. We get an error later, when doing some operations on the object. That is called an unchecked cast. <br>
 
@@ -278,7 +284,7 @@ switch (obj) {
 </html>
 
 
-<h2> ML4W </h2>
+<h2> Hyprland </h2>
 <br> 
 When you want to update dotfiles, do:
 <ol>
@@ -290,6 +296,28 @@ Backup is stored in ~/.mydotfiles/backups/com.ml4w.dotfiles/&lttimeanddate&gt<br
 Waybar themes are in ~/.config/waybar/themes<br>
 For editing margins, edit the ~/.config/waybar/themes/ml4w-glass/style.css<br>
 
+<h4> Hyprsunset </h4>
+<pre><code># Enable blue-light filter
+hyprctl hyprsunset temperature 2500
+# Disable blue-light filter
+hyprctl hyprsunset identity
+
+# Set gamma to 50%
+hyprctl hyprsunset gamma 50
+# Increase gamma by 10%
+hyprctl hyprsunset gamma +10
+
+# Reset config to current profile
+hyprctl hyprsunset reset
+# Reset value to current profile
+hyprctl hyprsunset reset temperature
+hyprctl hyprsunset reset gamma
+hyprctl hyprsunset reset identity
+
+# Print current profile
+hyprctl hyprsunset profile</code></pre>
+Reapliciraj nastavitve z <br>
+<code>systemctl --user restart hyprsunset</code>
 
 <h2> Java miscellaneous </h2>
 LinkedHashMap - preserve insertion order <br>
@@ -325,21 +353,48 @@ aa
 aa
 </pre></code>
 
+<h2> Bash </h2>
 
-<h2> Word count of source directory </h2>
-<pre><code>
-    find -type f -name "*.java" -not -name "*info*" -exec wc -l {} \+
+<h3> Line count of source directory </h3>
+<pre><code>find -type f -name "*.java" -not -path "*info*" -exec wc -l {} \+</code></pre>
+<h4>Vse instance besede v nekem direktoriju po datotekah</h4>
+<code>for i in $(find -type f -name "*.conf"); do cat $i | grep hyprsunset && echo $i; done;</code>
 
-</code></pre>
 Če želimo podati vse argumente skupaj, na koncu -exec uporabimo \+<br>
 Će pa vsakega posebaj, pa uporabimo \;<br>
 (v vsakem primeru \ uporabimo, da bash ne poje + ali ;) <br>
+
+<h3> Jobs </h3>
+ctrl z - daj ta proces v ozadje <br>
+bg %1 - zazeni proces 1 v ozadju <br>
+fg %1 - zazeni proces 1 v ospredju <br>
+jobs - prikazi vsa trenutna opravila <br>
+
+<h3> Fonts </h3>
+fc-list : family sytle | grep JetBrains | sort<br>
+poišče font<br>
+pango-view --font="JetBrainsMono Nerd Font 14" --text="Hello World 0123 abc"<br>
+prikaže font <br>
+
+<h3> terminfo </h3>
+Daj svoj .terminfo file v ~/.terminfo<br>
+<code>tic ~/.terminfo</code>
+
+<h3> QT </h3>
+Better dark mode support:<br>
+export QT_STYLE_OVERRIDE=fusion<br>
+scaling:<br>
+export QT_SCALE_FACTOR=1.5<br>
+
+
 
 <h4>Pretty terminal app</h4>
 weathr
 
 <h2> Git </h2>
-PSP sranje:
+
+
+<h4>PSP sranje:</h4>
 <pre><code class="language-bash">
 git remote add origin &lt ssh &gt
 #rename branch
@@ -348,6 +403,15 @@ git pull --rebase origin main
 git push origin main
 </code></pre>
 
+<h4> Useful commands </h4>
+Delete branch: git branch -d hotfix<br>
+Create a branch and switch to it: git checkout -b jakob<br>
+Add changes to files git knows about and commit: git commit -a -m "asd"<br>
+Abort a merge: git merge --abort<br>
+Ignore whitespaces when merging: git merge -Xignore-space-change whitespace<br>
+
+<h4>restore files (delete the changes)</h4>
+git restore .
 <h4>restore staged:</h4>
 <code>git restore --staged .</code><br>
 
@@ -364,14 +428,19 @@ git push origin main
 <p>Shows all the changes between the working directory and HEAD (which includes changes in the index). This shows all the changes since the last commit, whether or not they have been staged for commit or not.</p>
     </div>
 
-<h2> Java reactor </h2>
-<b>subscribeOn(Scheduler s1)</b>
-Od zacetka fluksa, pa do prvega publishOn() velja s1. Nesmiselno je specificirati večkrat.
-<b>publishOn()</b>
-Zamenjaj execution context samo od te tocke naprej. 
+<h4> Stashing </h4>
+If you have some work on master, and would like to move it to a new branch<br>
+<pre><code>git stash
+git checkout -b jakob
+git stash pop</code></pre>
 
 
-<h2> LabSuite project structure </h2>
+<a href="https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging">Branching and merging</a>
+<a href="https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging#_advanced_merging">Advanced merging</a>
+
+
+<h2> Noordung </h2>
+<h3> Labsuite structure (SCADA) </h3>
 <pre>
 
 extension - mali dodatki
@@ -399,10 +468,13 @@ Chronos service (bivsi ChronosBackend)
 
 <h4>spi module</h4>
 DaqService (bivsi BackendAbstractionLayer)
-
-
 </pre>
-6
+
+<h4>Launch compiled .jar</h4>
+<code>/home/jakob/.jdks/openjdk-25/bin/java -XX:+UseZGC -XX:+ZGenerational -Dglass.gtk.uiScale=1.5 -Xmx1G -jar app-labscope-1.0.0.jar</code>
+
+
+
 
 <h3> jpeg shrink file size utility </h3>
 jpegoptim --size=950k 1000008301.jpg
@@ -455,17 +527,28 @@ optimist must know what a sad place the world can be. It is only the pessimist w
     <li>globalScope</li>
 </ul>
 Determines the lifecycle of the coroutine. The coroutine automatically canceled, if the 
-scope is cancelled.
+scope is cancelled.<br>
+There are 2 ways of launching a coroutine in an given scope:
+<ul>
+    <li>CoroutineScope.launch {} - does not await the result</li>
+    <li>CoroutineScope.async {} - returns Deffered object, which allows await()</li>
+</ul>ħ
+You can create a new CoroutineScope with <code>coroutineScope {}</code>
+
+<h4> Dispatcher </h4>
+<ul>
+    <li>Dispatchers.Default - CPU intensive work</li>
+    <li>Dispatchers.IO - IO-intensive blocking operations</li>
+    <li>Dispatchers.Main - the UI thread</li>
+</ul>
+Set the dispatcher with withContext {}, inside of which we can call launch or async using<br>
+this.launch / this.async, since this becomes an instance of CoroutineScope.
+
 
 <h4> Suspend </h4>
 Compiler creates a state machine. This allows sequentially written code, which is <br>
 actually non-blocking. Avoids the use of callbacks and the callback hell.
-<h4> Launching </h4>
-<ul>
-    <li>launch - does not await the result</li>
-    <li>async - returns Deffered object, which allows await()</li>
 
-</ul>
 
 <h3> Reified generics </h3>
 Allow the use of generic type as it would be a normal type:
@@ -793,6 +876,137 @@ CREATED, STARTED, RESUMED, PAUSED.. <br>
 It is encapsulated in LifecycleOwner. ViewModel uses this object to automatically<br>
 unsubscribe when the activity / fragment is suspended. <br>
 
+<h3> Room database </h3>
+We usually have 4 layers before the UI can use the data.<br>
+
+<pre>
+  - SQLite database — raw SQL strings, manual cursor parsing, no type safety                                                                                                                                                                                               
+  - RoomDatabase — type-safe queries, compile-time SQL validation, maps rows to Kotlin objects, handles threading                                                                                                                                                         
+  - Repository — single access point, hides whether data comes from Room, network, or cache. Without it, the ViewModel would need to know about both Room DAOs and API calls                                                                                      
+  - ViewModel — survives rotation, holds UI state, exposes reactive streams (LiveData)                                                                                                                                                                                      
+</pre>
+<h3> onCreateView() and onViewCreated() </h3>
+<p>onViewCreated(View view, Bundle savedInstanceState)<br>
+Called immediately after onCreateView(LayoutInflater, ViewGroup, Bundle) has returned, but before any saved state has been restored in to the view. This gives subclasses a chance to initialize themselves once they know their view hierarchy has been completely created. The fragment's view hierarchy is not however attached to its parent at this point.</p>
+
 <h2> HTML </h2>
 escapehtml $'&lt;your-weird-text&gt;'
+
+<h2> Proxmox </h2>
+
+<pre><code>apt update
+apt upgrade -y
+apt install -y unattended-upgrades apt-listchanges vim curl sudo avahi-daemon git
+adduser jakob
+usermod -aG sudo jakob
+echo "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGNuKnpvNQ0R5Ug2tmGo7sTONx792g9EC/Rqqe8UPKUx jakob@delta" > /root/.ssh/authorized_keys
+echo "alias la=\"ls -hla\"" >> /home/jakob/.bashrc
+systemctl reload sshd</code></pre>
+
+<h4>rename lxc</h4>
+pct set 103 --hostname nginx<br>
+
+
+<h2> Networking </h2>
+Dodaj staticni ip:<br>
+<code>sudo ip addr add 192.168.10.2/24 dev eth0</code>
+
+<h3> resolvectl </h3>
+<code>dig &lt;domena.tld&gt; @1.1.1.1</code><br>
+Naredi poizvedbo direktno na 1.1.1.1, sicer se prej umeša še resolver.<br>
+(glej man resolvectl)<br>
+
+
+
+
+<h2> Useful websites </h2>
+Free markdown blog site publisher: 
+<a href="https://nonogra.ph/"></a>
+
+
+
+<h2> Python </h2>
+python working directories:<br>
+
+<pre><code>import sys
+print(sys.path)</code></pre>
+
+Add the project root to python path:<br>
+<code>uv run --directory . &lt;script-name&gt;</code>
+Ce to ne dela, poskusi se PYTHONPATH=.<br>
+<code>>uv python pin 3.1</code> -> zamenjaj python verzijo<br>
+
+<h4> uv torch pyproject.toml </h4>
+<pre><code>[project]
+name = "diplomska"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+"kaggle>=1.7.4.5",
+"matplotlib>=3.10.9",
+"rectified-flow",
+"torch",
+
+]
+
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name = "pytorch-cu126"
+url = "https://download.pytorch.org/whl/cu126"
+explicit = true
+</code></pre>
+
+<h2> Octave </h2>
+
+<h3> Plotting </h3>
+Lastnosti aks morajo biti nastavljene po klicanju plota:
+<pre><code>plot(points(1, :), points(2, :))
+axis("equal");</code></pre>
+
+Hold on pa mora biti med klicoma:
+<pre><code>surf(grid);
+hold on;
+scatter3(R, C, norm(c(R .* 4.*pi./n) - c2(C .* 3.*pi./n), "rows"))</code></pre>
+
+Za 3d plotting na koncu uporabi:<br>
+<pre>axis("vis3d");
+rotate3d on;</pre>
+Install packages:<br>
+<code>pkg install -forge &lt;pkg_name&gt;</code>
+
+<h4> ndgrid and meshgrid </h4>
+Vedno uporabi ndgrid!<br>
+<pre>octave:35> [X, Y] = ndgrid([2, 3, 4], [5, 6, 7])
+X =
+
+   2   2   2
+   3   3   3
+   4   4   4
+
+Y =
+
+   5   6   7
+   5   6   7
+   5   6   7</pre>
+
+Meshgrid je ravno obratno:<br>
+
+<pre>octave:36> [X, Y] = meshgrid([2, 3, 4], [5, 6, 7])
+X =
+
+   2   3   4
+   2   3   4
+   2   3   4
+
+Y =
+
+   5   5   5
+   6   6   6
+   7   7   7</pre>
 
