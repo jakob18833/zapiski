@@ -1,0 +1,15 @@
+{
+  "file_hashes": {
+    "noordung.md": "e3741778415ce30e9e9d8f6243185d26f2f034b7539ea1be6aae972125d5714e",
+    "zapiski.md": "381e74b9751266cfe79a1ae00d95fe4f34bc961f051ad0592eac8556c955464f"
+  },
+  "indexed_at_commit": "edec7e91e18a597cc526115f418b385ff05a9089",
+  "indexed_at_timestamp": "2026-08-20T18:00:28.859211846+00:00",
+  "schema_version": 3,
+  "stats": {
+    "total_edges": 166,
+    "total_files": 2,
+    "total_nodes": 168
+  },
+  "vexp_version": "2.5.3"
+}
